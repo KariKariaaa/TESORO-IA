@@ -44,6 +44,7 @@ export const bfs = (inicio, objetivo, gridSize, obstacles) => {
   while (cola.length > 0) {
     const nodo = cola.shift();
     const { posicion, camino, pasos } = nodo;
+    console.log(`Explorando BFS: (${posicion.x},${posicion.y}), pasos: ${pasos}`);
 
     // Registrar en el árbol de búsqueda
     const posKey = `${posicion.x},${posicion.y}`;
@@ -113,6 +114,7 @@ export const dfs = (inicio, objetivo, gridSize, obstacles) => {
   while (pila.length > 0) {
     const nodo = pila.pop();
     const { posicion, camino, pasos } = nodo;
+    console.log(`Posición DFS: (${posicion.x},${posicion.y}), pasos: ${pasos}`);
 
     // Registrar en el árbol de búsqueda
     const posKey = `${posicion.x},${posicion.y}`;

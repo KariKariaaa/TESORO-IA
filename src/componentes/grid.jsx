@@ -8,6 +8,8 @@
  * - Orden de exploración (rojo claro)
  */
 
+import { coordToLetter } from '../utils/coordenadas';
+
 export const Grid = ({ 
   gridSize, 
   inicio, 
@@ -61,9 +63,9 @@ export const Grid = ({
 
   return (
     <div className="flex flex-col gap-4">
-      <h3 className="text-lg font-bold">Cuadrícula - {algoritmo}</h3>
+      <h3 className="text-lg font-bold">{algoritmo}</h3>
       <div 
-        className="inline-block border-2 border-black"
+        className="inline-block"
         style={{
           display: 'grid',
           gridTemplateColumns: `repeat(${gridSize}, ${cellSize}px)`,
@@ -71,30 +73,46 @@ export const Grid = ({
         }}
       >
         {Array.from({ length: gridSize }).map((_, y) =>
-          Array.from({ length: gridSize }).map((_, x) => (
-            <div
-              key={`${x}-${y}`}
-              className={`flex items-center justify-center font-bold text-sm cursor-default transition-colors ${getCellColor(x, y)}`}
-              style={{ width: `${cellSize}px`, height: `${cellSize}px` }}
-            >
-              {/* Mostrar número de paso si está en orden de exploración */}
-              {getStepNumber(x, y) && (
-                <span className="text-black text-xs">{getStepNumber(x, y)}</span>
-              )}
-              {/* Mostrar ícono para inicio */}
-              {inicio.x === x && inicio.y === y && (
-                <span className="text-2xl">🚶</span>
-              )}
-              {/* Mostrar ícono para objetivo */}
-              {objetivo.x === x && objetivo.y === y && (
-                <span className="text-2xl">💎</span>
-              )}
-              {/* Mostrar ícono para obstác */}
-              {obstáculos.some(obs => obs.x === x && obs.y === y) && (
-                <span className="text-2xl">🪨</span>
-              )}
-            </div>
-          ))
+          Array.from({ length: gridSize }).map((_, x) => {
+            const letra = coordToLetter(x, y);
+            const stepNumber = getStepNumber(x, y);
+            return (
+              <div
+                key={`${x}-${y}`}
+                className={`flex flex-col items-center justify-center font-bold cursor-default transition-colors relative ${getCellColor(x, y)}`}
+                style={{ width: `${cellSize}px`, height: `${cellSize}px` }}
+              >
+                {/* Mostrar número de paso si está en orden de exploración */}
+                {stepNumber && (
+                  <span className="absolute text-black text-xs bg-white rounded-full w-5 h-5 flex items-center justify-center font-bold">
+                    {stepNumber}
+                  </span>
+                )}
+
+                {/* Mostrar ícono para inicio */}
+                {inicio.x === x && inicio.y === y && (
+                  <span className="absolute text-2xl"></span>
+                )}
+
+                {/* Mostrar ícono para objetivo */}
+                {objetivo.x === x && objetivo.y === y && (
+                  <span className="absolute text-2xl"></span>
+                )}
+
+                {/* Mostrar ícono para obstáculo */}
+                {obstáculos.some(obs => obs.x === x && obs.y === y) && (
+                  <span className="absolute text-2xl"></span>
+                )}
+
+                {/* Mostrar letra cuando no hay ícono */}
+                {!(inicio.x === x && inicio.y === y) &&
+                !(objetivo.x === x && objetivo.y === y) &&
+                !obstáculos.some(obs => obs.x === x && obs.y === y) && (
+                  <span className="text-lg font-bold text-gray-700">{letra}</span>
+                )}
+              </div>
+            );
+          })
         )}
       </div>
 

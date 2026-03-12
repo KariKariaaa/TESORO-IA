@@ -43,16 +43,13 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-100 to-purple-100 p-8">
+    <div className="min-h-screen bg-white p-8">
       <div className="max-w-7xl mx-auto">
         {/* Encabezado */}
         <header className="text-center mb-8">
           <h1 className="text-4xl font-bold text-gray-800 mb-2">
-            🗺️ Búsqueda del Tesoro
+            BÚSQUEDA DEL TESORO
           </h1>
-          <p className="text-gray-600">
-            Encuentra el tesoro usando BFS y DFS en una cuadrícula 5x5
-          </p>
         </header>
 
         {/* Formulario de entrada */}

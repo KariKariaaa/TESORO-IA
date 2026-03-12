@@ -3,12 +3,15 @@
  * Muestra los nodos como círculos y sus conexiones
  */
 
+import { coordToLetter } from '../utils/coordenadas';
+
 export const SearchTree = ({ árbolBúsqueda, gridSize }) => {
+
   if (!árbolBúsqueda || Object.keys(árbolBúsqueda).length === 0) {
     return <div className="text-gray-500">No hay árbol de búsqueda que mostrar</div>;
   }
 
-  // Convertir el árbol a un formato más visual
+  // Convertir árbol a lista
   const nodos = Object.entries(árbolBúsqueda).map(([key, datos]) => {
     const [x, y] = key.split(',').map(Number);
     return {
@@ -19,23 +22,51 @@ export const SearchTree = ({ árbolBúsqueda, gridSize }) => {
     };
   });
 
-  // Calcular posiciones en el canvas (distribución simple)
-  const canvasWidth = 800;
-  const canvasHeight = 600;
-  const radius = 20;
+  const canvasWidth = 700;
 
-  // Crear un layout simple basado en el nivel de profundidad
-  const nodosConPosición = nodos.map((nodo, index) => ({
-    ...nodo,
-    canvasX: (index % 6) * 120 + 50,
-    canvasY: Math.floor(index / 6) * 100 + 50
-  }));
+  // calcular profundidad máxima del árbol
+  const profundidadMax = Math.max(...nodos.map(n => n.pasos));
+
+  // cada nivel usa 100px de altura
+  const canvasHeight = (profundidadMax + 2) * 120;
+  const radius = 22;
+
+  // Agrupar nodos por nivel (pasos)
+  const niveles = {};
+
+  nodos.forEach(nodo => {
+    if (!niveles[nodo.pasos]) {
+      niveles[nodo.pasos] = [];
+    }
+    niveles[nodo.pasos].push(nodo);
+  });
+
+  // Crear posiciones en el canvas
+  const nodosConPosición = [];
+
+  Object.entries(niveles).forEach(([nivel, nodosNivel]) => {
+
+    const espacioX = canvasWidth / (nodosNivel.length + 1);
+
+    nodosNivel.forEach((nodo, index) => {
+      nodosConPosición.push({
+        ...nodo,
+        canvasX: espacioX * (index + 1),
+        canvasY: 80 + nivel * 120
+      });
+    });
+
+  });
 
   return (
     <div className="flex flex-col gap-4">
+
       <h3 className="text-lg font-bold">Árbol de Búsqueda</h3>
-      
-      <svg width={canvasWidth} height={canvasHeight} className="border-2 border-gray-300 bg-white rounded">
+      <div className="border-2 border-gray-300 rounded h-[450px] overflow-auto bg-white">
+      <svg
+        width={canvasWidth}
+        height={canvasHeight}
+      >
         {/* Dibujar líneas de conexión primero */}
         {nodosConPosición.map((nodo) =>
           nodo.vecinos.map((vecinoId) => {
@@ -57,8 +88,10 @@ export const SearchTree = ({ árbolBúsqueda, gridSize }) => {
 
         {/* Dibujar nodos */}
         {nodosConPosición.map((nodo) => (
+
           <g key={nodo.id}>
-            {/* Círculo del nodo */}
+
+            {/* Nodo */}
             <circle
               cx={nodo.canvasX}
               cy={nodo.canvasY}
@@ -67,27 +100,31 @@ export const SearchTree = ({ árbolBúsqueda, gridSize }) => {
               stroke={nodo.esObjetivo ? '#f59e0b' : '#3b82f6'}
               strokeWidth="2"
             />
-            {/* Coordenadas dentro del nodo */}
+
+            {/* Letra dentro del nodo */}
             <text
               x={nodo.canvasX}
               y={nodo.canvasY}
               textAnchor="middle"
               dominantBaseline="middle"
-              fontSize="12"
+              fontSize="14"
               fontWeight="bold"
               fill="#000"
             >
-              ({nodo.x},{nodo.y})
+              {coordToLetter(nodo.x, nodo.y)}
             </text>
+
           </g>
         ))}
+
       </svg>
+      </div>
 
       <div className="p-4 bg-gray-100 rounded">
         <h4 className="font-bold mb-2">Información del árbol:</h4>
         <ul className="text-sm space-y-1">
           <li><strong>Total de nodos explorados:</strong> {nodos.length}</li>
-          <li><strong>Nodo objetivo:</strong> ({nodos.find(n => n.esObjetivo)?.x},{nodos.find(n => n.esObjetivo)?.y})</li>
+          <li><strong>Nodo objetivo:</strong> {nodos.find(n => n.esObjetivo) ? coordToLetter(nodos.find(n => n.esObjetivo).x, nodos.find(n => n.esObjetivo).y) : 'N/A'}</li>
           <li><strong>Profundidad máxima:</strong> {Math.max(...nodos.map(n => n.pasos))}</li>
         </ul>
       </div>
