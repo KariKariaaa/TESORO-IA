@@ -64,3 +64,15 @@ export const isObstacle = (pos, obstáculos) => {
 export const getObstacleLetters = (obstáculos) => {
   return obstáculos.map(obs => coordToLetter(obs.x, obs.y));
 };
+
+/**
+ * Calcula el costo de una posición basado en el orden alfabético
+ * A = 1, B = 2, C = 3, ... Y = 25
+ * @param {number} x - Coordenada X
+ * @param {number} y - Coordenada Y
+ * @returns {number} Costo de la posición
+ */
+export const getCost = (x, y) => {
+  const index = y * 5 + x;
+  return index + 1; // A=1, B=2, etc.
+};

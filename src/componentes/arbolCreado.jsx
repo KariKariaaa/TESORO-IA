@@ -5,7 +5,7 @@
 
 import { coordToLetter } from '../utils/coordenadas';
 
-export const SearchTree = ({ árbolBúsqueda, gridSize }) => {
+export const SearchTree = ({ árbolBúsqueda, gridSize, titulo = 'Árbol' }) => {
 
   if (!árbolBúsqueda || Object.keys(árbolBúsqueda).length === 0) {
     return <div className="text-gray-500">No hay árbol de búsqueda que mostrar</div>;
@@ -61,7 +61,7 @@ export const SearchTree = ({ árbolBúsqueda, gridSize }) => {
   return (
     <div className="flex flex-col gap-4">
 
-      <h3 className="text-lg font-bold">Árbol de Búsqueda</h3>
+      <h3 className="text-lg font-bold">{titulo}</h3>
       <div className="border-2 border-gray-300 rounded h-[450px] overflow-auto bg-white">
       <svg
         width={canvasWidth}

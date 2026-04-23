@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { bfs, dfs } from './algoritmos/buscarAlgoritmo';
+import { bfs, dfs, primeroAlMejor } from './algoritmos/buscarAlgoritmo';
 import { SearchTree } from './componentes/arbolCreado';
 import { Results } from './componentes/resultado';
 import { InputForm } from './componentes/formulario';
@@ -28,6 +28,7 @@ function App() {
   const [objetivo, setObjetivo] = useState(null);
   const [resultadoBFS, setResultadoBFS] = useState(null);
   const [resultadoDFS, setResultadoDFS] = useState(null);
+  const [resultadoPAM, setResultadoPAM] = useState(null);
 
   // Función para manejar la búsqueda
   const handleSearch = (inicioUser, objetivoUser) => {
@@ -37,9 +38,11 @@ function App() {
     // Ejecutar ambos algoritmos
     const bfsResult = bfs(inicioUser, objetivoUser, GRID_SIZE, OBSTÁCULOS);
     const dfsResult = dfs(inicioUser, objetivoUser, GRID_SIZE, OBSTÁCULOS);
+    const pamResult = primeroAlMejor(inicioUser, objetivoUser, GRID_SIZE, OBSTÁCULOS);
 
     setResultadoBFS(bfsResult);
     setResultadoDFS(dfsResult);
+    setResultadoPAM(pamResult);
   };
 
   return (
@@ -62,16 +65,17 @@ function App() {
         </div>
 
         {/* Resultados */}
-        {inicio && objetivo && resultadoBFS && resultadoDFS ? (
+        {inicio && objetivo && resultadoBFS && resultadoDFS && resultadoPAM ? (
           <div className="space-y-8">
             {/* Comparación de resultados */}
             <Results 
               resultadoBFS={resultadoBFS}
               resultadoDFS={resultadoDFS}
+              resultadoPAM={resultadoPAM}
             />
 
             {/* Cuadrículas de visualización */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               {/* Grid BFS */}
               <div className="bg-white p-6 rounded-lg shadow-lg">
                 <Grid
@@ -81,7 +85,7 @@ function App() {
                   obstáculos={OBSTÁCULOS}
                   camino={resultadoBFS.camino}
                   ordenExploración={resultadoBFS.ordenExploración}
-                  algoritmo="BFS - Búsqueda por Anchura"
+                  algoritmo="BFS"
                 />
               </div>
 
@@ -94,18 +98,32 @@ function App() {
                   obstáculos={OBSTÁCULOS}
                   camino={resultadoDFS.camino}
                   ordenExploración={resultadoDFS.ordenExploración}
-                  algoritmo="DFS - Búsqueda por Profundidad"
+                  algoritmo="DFS"
+                />
+              </div>
+
+              {/* Grid Primero al Mejor */}
+              <div className="bg-white p-6 rounded-lg shadow-lg">
+                <Grid
+                  gridSize={GRID_SIZE}
+                  inicio={inicio}
+                  objetivo={objetivo}
+                  obstáculos={OBSTÁCULOS}
+                  camino={resultadoPAM.camino}
+                  ordenExploración={resultadoPAM.ordenExploración}
+                  algoritmo="Primero al Mejor"
                 />
               </div>
             </div>
 
             {/* Árboles de búsqueda */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               {/* Árbol BFS */}
               <div className="bg-white p-6 rounded-lg shadow-lg">
                 <SearchTree 
                   árbolBúsqueda={resultadoBFS.árbolBúsqueda}
                   gridSize={GRID_SIZE}
+                  titulo="BFS"
                 />
               </div>
 
@@ -114,6 +132,16 @@ function App() {
                 <SearchTree 
                   árbolBúsqueda={resultadoDFS.árbolBúsqueda}
                   gridSize={GRID_SIZE}
+                  titulo="DFS"
+                />
+              </div>
+
+              {/* Árbol Primero al Mejor */}
+              <div className="bg-white p-6 rounded-lg shadow-lg">
+                <SearchTree 
+                  árbolBúsqueda={resultadoPAM.árbolBúsqueda}
+                  gridSize={GRID_SIZE}
+                  titulo="Primero al Mejor"
                 />
               </div>
             </div>
